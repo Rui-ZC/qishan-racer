@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { CarSpec } from '../data/cars';
 import { CARS } from '../data/cars';
 import { roadWidthLabel, type MapDef } from '../data/maps';
+import { asset } from '../ui/assets';
 import type { Screen, Settings } from '../App';
 
 interface Props {
@@ -34,7 +35,7 @@ function bestTime(mapId: string) {
 export default function Home({ settings, car, map, onNav, onQuickRace, onPickCar }: Props) {
   return (
     <div className="screen home">
-      <div className="home-bg" />
+      <div className="home-bg" style={{ backgroundImage: `url(${asset('art/fjnu-qishan-reference.jpg')})` }} />
 
       <header className="home-top">
         <div className="brand">
@@ -102,11 +103,11 @@ export default function Home({ settings, car, map, onNav, onQuickRace, onPickCar
             <b>校园实景</b>
             <div className="campus-reference-images">
               <figure>
-                <img src="/art/fjnu-qishan-reference.jpg" alt="福建师范大学旗山校区航拍" />
+              <img src={asset('art/fjnu-qishan-reference.jpg')} alt="福建师范大学旗山校区航拍" />
                 <figcaption>旗山校区</figcaption>
               </figure>
               <figure>
-                <img src="/art/fjnu-xiehe-reference.jpg" alt="福建师范大学协和学院河西校区河岸建筑" />
+              <img src={asset('art/fjnu-xiehe-reference.jpg')} alt="福建师范大学协和学院河西校区河岸建筑" />
                 <figcaption>河西校区 · 协和学院</figcaption>
               </figure>
             </div>
@@ -123,7 +124,7 @@ export default function Home({ settings, car, map, onNav, onQuickRace, onPickCar
           </div>
 
           <button className="home-car-preview" aria-label={`在车库查看${car.name}`} onClick={() => onNav('garage')}>
-            <img key={car.id} src={`/art/car-${car.id}.webp`} alt={car.name} />
+            <img key={car.id} src={asset(`art/car-${car.id}.webp`)} alt={car.name} />
             <span>车库 <span aria-hidden="true">→</span></span>
           </button>
 

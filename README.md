@@ -7,6 +7,8 @@
 
 项目主页：[Rui-ZC/qishan-racer](https://github.com/Rui-ZC/qishan-racer)
 
+在线演示：[GitHub Pages Demo](https://rui-zc.github.io/qishan-racer/)
+
 ![首页](docs/screenshots/01-home.png)
 
 | 赛道俯视 | 夜间比赛 |
@@ -34,7 +36,7 @@ npm run preview   # http://localhost:4173 （已配置 /api/lan 代理）
 
 ## GitHub Actions
 
-每次推送到 `main` 和每个面向 `main` 的 Pull Request 都会运行类型检查、Vite 构建和车辆物理回归测试。Cloudflare Pages 工作流使用手动触发，需要在仓库 Actions secrets 中配置 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。
+每次推送到 `main` 和每个面向 `main` 的 Pull Request 都会运行类型检查、Vite 构建和车辆物理回归测试。推送到 `main` 还会自动构建并发布 GitHub Pages Demo。Cloudflare Pages 工作流保留为手动部署，需要在仓库 Actions secrets 中配置 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。
 
 ## 操作
 

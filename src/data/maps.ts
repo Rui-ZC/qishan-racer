@@ -1,6 +1,7 @@
 import rawTrack from './track.json';
 import satellite from './satellite.json';
 import roadProfile from './campus-road-profile.json';
+import { asset } from '../ui/assets';
 
 export type MapTheme = 'campus' | 'night' | 'reverse';
 
@@ -51,7 +52,7 @@ export const MAPS: MapDef[] = [
     timeOfDay: 16.1,
     difficulty: 2,
     accent: '#ffcf5c',
-    thumb: '/art/campus-thumb.jpg',
+    thumb: asset('art/campus-thumb.jpg'),
     track: campusTrack,
     roadWidths: roadProfile.widths,
     length: campusData.length,
@@ -69,7 +70,7 @@ export const MAPS: MapDef[] = [
     timeOfDay: 21.6,
     difficulty: 2,
     accent: '#5ad7ff',
-    thumb: '/art/campus-night.jpg',
+    thumb: asset('art/campus-night.jpg'),
     track: campusTrack,
     roadWidths: roadProfile.widths,
     length: campusData.length,
@@ -87,7 +88,7 @@ export const MAPS: MapDef[] = [
     timeOfDay: 8.4,
     difficulty: 3,
     accent: '#a8e063',
-    thumb: '/art/campus-reverse.jpg',
+    thumb: asset('art/campus-reverse.jpg'),
     track: reverseTrack,
     roadWidths: reverseWidth,
     length: campusData.length,
