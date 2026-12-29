@@ -1,0 +1,28 @@
+name = "qishan-racer"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# 部署后把 ranking.racer.828696.xyz 绑定到本 Worker（Cloudflare 控制台 → Workers → 触发器 → 自定义域）
+# 或取消下面 routes 的注释（需要该域已托管在同一个 Cloudflare 账号）
+# routes = [
+#   { pattern = "ranking.racer.828696.xyz/*", zone_name = "828696.xyz" }
+# ]
+
+[observability]
+enabled = true
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDirectory"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "RoomHub"
+
+[[durable_objects.bindings]]
+name = "BOARD"
+class_name = "Leaderboard"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RoomDirectory", "RoomHub", "Leaderboard"]

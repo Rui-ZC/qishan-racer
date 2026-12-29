@@ -1,0 +1,11 @@
+Electric GT, Rally Car, and Plane Tree, Tevy (https://tevy.dev/).
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+RacerCN adjusts paint and wheel animation and uses the Plane Tree as an instanced roadside asset.
+
+Car Concept, Eric Chadwick, Darmstadt Graphics Group GmbH, 2024.
+Khronos glTF Sample Assets: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+RacerCN removes the interior and branded plate, adjusts paint and glass, and uses the car with animated wheels.
+
+Basis Universal runtime, Binomial LLC and Google, via the project's Three.js package.
+Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).

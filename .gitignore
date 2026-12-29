@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.tmp/
+.wrangler/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local browser and editor state
+.qoder/
+.codex/
+.vscode/
+.idea/
+
+# Local generated contact sheets and captures
+data/references/*-contact.jpg
+docs/screenshots/generated/
