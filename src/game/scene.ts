@@ -573,6 +573,102 @@ export class RaceScene {
   private buildBuildings() {
     const rnd = mulberry32(17);
     const trackPts = this.track.points;
+    const facadeTrim = new THREE.MeshStandardMaterial({ color: 0xe7ded0, roughness: 0.72, metalness: 0.04 });
+    const facadeGlass = new THREE.MeshPhysicalMaterial({
+      color: 0x4f7481,
+      roughness: 0.24,
+      metalness: 0.24,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.18,
+    });
+    const facadeAccent = new THREE.MeshStandardMaterial({ color: 0xb6654c, roughness: 0.76 });
+    const rooftopMat = new THREE.MeshStandardMaterial({ color: 0x6d716c, roughness: 0.82, metalness: 0.12 });
+    const planterMat = new THREE.MeshStandardMaterial({ color: 0x776b5e, roughness: 0.92 });
+    const planterGreen = new THREE.MeshStandardMaterial({ color: 0x587a4a, roughness: 0.95 });
+    const addBox = (group: THREE.Group, material: THREE.Material, size: [number, number, number], at: [number, number, number]) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+      box.position.set(...at);
+      box.castShadow = true;
+      box.receiveShadow = true;
+      group.add(box);
+      return box;
+    };
+    const addArchitecturalDetails = (ring: Ring, height: number, index: number) => {
+      const minX = Math.min(...ring.map(([x]) => x));
+      const maxX = Math.max(...ring.map(([x]) => x));
+      const minZ = Math.min(...ring.map(([, z]) => z));
+      const maxZ = Math.max(...ring.map(([, z]) => z));
+      const width = clamp(maxX - minX, 7, 120);
+      const depth = clamp(maxZ - minZ, 7, 120);
+      const centerX = (minX + maxX) / 2;
+      const centerZ = (minZ + maxZ) / 2;
+      const group = new THREE.Group();
+      group.name = `建筑细节 · ${index + 1}`;
+      group.position.set(centerX, 0, centerZ);
+      const axis = ring.reduce((best, point, i) => {
+        const next = ring[(i + 1) % ring.length];
+        const length = Math.hypot(next[0] - point[0], next[1] - point[1]);
+        return length > best.length ? { length, angle: Math.atan2(next[0] - point[0], next[1] - point[1]) } : best;
+      }, { length: 0, angle: 0 });
+      group.rotation.y = axis.angle;
+      const floors = clamp(Math.round(height / 3), 2, 12);
+      const floorHeight = height / floors;
+      const facadeWidth = Math.max(5.5, width * 0.72);
+      const facadeDepth = Math.max(5.5, depth * 0.72);
+      addBox(group, facadeTrim, [width + 1.15, 0.34, depth + 1.15], [0, 0.18, 0]);
+      addBox(group, facadeTrim, [width + 0.8, 0.26, depth + 0.8], [0, height + 0.14, 0]);
+      addBox(group, rooftopMat, [Math.max(3.2, width * 0.2), 0.85, Math.max(2.6, depth * 0.18)], [width * 0.22, height + 0.62, -depth * 0.12]);
+      addBox(group, rooftopMat, [Math.max(2.2, width * 0.12), 0.58, Math.max(2.0, depth * 0.12)], [-width * 0.22, height + 0.48, depth * 0.13]);
+      for (let floor = 1; floor < floors; floor++) {
+        const y = floor * floorHeight;
+        addBox(group, facadeTrim, [facadeWidth, 0.075, 0.18], [0, y, facadeDepth / 2]);
+        addBox(group, facadeTrim, [facadeWidth, 0.075, 0.18], [0, y, -facadeDepth / 2]);
+      }
+      const windowRows = Math.min(7, Math.max(3, Math.round(facadeWidth / 8)));
+      const windowWidth = Math.max(0.7, facadeWidth / (windowRows * 1.65));
+      for (let floor = 0; floor < floors; floor++) {
+        const y = floor * floorHeight + floorHeight * 0.53;
+        if (y < 1.1 || y > height - 0.8) continue;
+        for (let bay = 0; bay < windowRows; bay++) {
+          const x = (bay - (windowRows - 1) / 2) * (facadeWidth / windowRows);
+          addBox(group, facadeGlass, [windowWidth, Math.min(1.35, floorHeight * 0.48), 0.08], [x, y, facadeDepth / 2 + 0.06]);
+          addBox(group, facadeGlass, [windowWidth, Math.min(1.35, floorHeight * 0.48), 0.08], [x, y, -facadeDepth / 2 - 0.06]);
+        }
+      }
+      addBox(group, facadeAccent, [Math.min(7.5, facadeWidth * 0.22), Math.min(height * 0.62, 12), 0.12], [0, Math.min(height * 0.36, 6), facadeDepth / 2 + 0.08]);
+      if (width > 14 && depth > 12) {
+        for (const side of [-1, 1]) {
+          const planterX = side * Math.min(width * 0.34, 28);
+          addBox(group, planterMat, [2.4, 0.58, 1.25], [planterX, 0.3, depth * 0.5 + 2.2]);
+          addBox(group, planterGreen, [1.65, 0.42, 0.82], [planterX, 0.78, depth * 0.5 + 2.2]);
+        }
+      }
+      group.updateMatrixWorld(true);
+      const inverse = group.matrixWorld.clone().invert();
+      const batches = new Map<THREE.Material, THREE.BufferGeometry[]>();
+      const originals: THREE.Mesh[] = [];
+      group.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        const transform = inverse.clone().multiply(object.matrixWorld);
+        const parts = batches.get(object.material) ?? [];
+        parts.push(object.geometry.clone().applyMatrix4(transform));
+        batches.set(object.material, parts);
+        originals.push(object);
+      });
+      for (const mesh of originals) {
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+      }
+      for (const [material, parts] of batches) {
+        const geometry = mergeGeometries(parts);
+        for (const part of parts) part.dispose();
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+      }
+      this.scene.add(group);
+    };
     const trackCrosses = (ring: Ring) => {
       for (let i = 0; i < trackPts.length; i += 4) {
         if (inside(trackPts[i].x, trackPts[i].y, ring)) return true;
@@ -588,8 +684,11 @@ export class RaceScene {
       const shape = shapeFromRing(ring);
       const geo = new THREE.ExtrudeGeometry(shape, {
         depth: h,
-        bevelEnabled: false,
-        curveSegments: 1,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        bevelSize: Math.min(0.42, h * 0.025),
+        bevelThickness: Math.min(0.32, h * 0.02),
+        curveSegments: 2,
       });
       geo.rotateX(-Math.PI / 2);
       geo.computeVertexNormals();
@@ -600,6 +699,7 @@ export class RaceScene {
       (REAL_FOOTPRINTS.has(index) ? placeholders : this.scene).add(mesh);
       // keep the racing line clear: a footprint the track crosses is visual only
       if (trackCrosses(ring)) continue;
+      if (!REAL_FOOTPRINTS.has(index) && h > 5) addArchitecturalDetails(ring, h, index);
       let minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
       for (const [x, z] of ring) {
         minX = Math.min(minX, x);

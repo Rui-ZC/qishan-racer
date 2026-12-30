@@ -55,6 +55,7 @@ export async function loadCampusBuildings() {
       if (!(material instanceof THREE.MeshStandardMaterial) || materials.has(material)) continue;
       materials.add(material);
       material.envMapIntensity = 0.25;
+      material.roughness = Math.max(material.roughness, 0.58);
       const roofTints: Record<string, number> = {
         tex_roofA: 0xb09d82,
         tex_roofN: 0xc2b395,
@@ -64,6 +65,16 @@ export async function loadCampusBuildings() {
       if (tint !== undefined) material.color.multiply(new THREE.Color(tint));
       if (material.name.includes('teach') || material.name.includes('office') || material.name.includes('library') || material.name.includes('main')) {
         material.color.multiply(new THREE.Color(0xd8b9a2));
+      }
+      if (/glass|window|curtain|reflect/i.test(material.name)) {
+        material.color.lerp(new THREE.Color(0x5c8791), 0.38);
+        material.roughness = 0.26;
+        material.metalness = Math.max(material.metalness, 0.18);
+        material.envMapIntensity = 0.52;
+      }
+      if (/wall|facade|brick|concrete/i.test(material.name)) {
+        material.roughness = 0.82;
+        material.envMapIntensity = 0.2;
       }
       material.userData.originalColor = material.color.clone();
       for (const texture of [material.map, material.emissiveMap]) {
